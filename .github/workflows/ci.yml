@@ -1,0 +1,54 @@
+name: vcompress
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.x"]
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install FFmpeg and virtual display on Ubuntu
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg xvfb xauth python3-tk
+
+      - name: Install FFmpeg on Windows
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+
+      - name: Check Python and media tools
+        run: |
+          python -m compileall -q compress.py compress_gui.py vcompress tests
+          python -m vcompress --version
+          python -c "import tkinter; from vcompress.discovery import find_tool; print(find_tool('ffmpeg')); print(find_tool('ffprobe'))"
+
+      - name: Run tests with a virtual display
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a python -m vcompress.gui --smoke-test
+          xvfb-run -a python -m unittest discover -s tests -v
+
+      - name: Run tests on Windows
+        if: runner.os == 'Windows'
+        run: |
+          python compress_gui.py --smoke-test
+          python -m unittest discover -s tests -v

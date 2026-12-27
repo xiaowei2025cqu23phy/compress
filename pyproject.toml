@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vcompress"
+version = "2.0.0"
+description = "基于 FFmpeg 的本地视频压缩工具，提供命令行与 tkinter 图形界面"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+vcompress = "vcompress.cli:main"
+
+[project.gui-scripts]
+vcompress-gui = "vcompress.gui:main"
+
+[tool.setuptools]
+packages = ["vcompress"]
+py-modules = ["compress", "compress_gui"]

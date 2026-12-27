@@ -2,6 +2,9 @@
 __pycache__/
 *.py[cod]
 *.egg-info/
+build/
+dist/
+*.whl
 .venv/
 venv/
 env/
@@ -19,6 +22,8 @@ id_ed25519*
 
 # ── 输出文件 ─────────────────────────────────────────────
 *_compressed.*
+*_compressed_[0-9]*.*
+.vcompress-*
 ffmpeg2pass*
 passlog*
 *.log
